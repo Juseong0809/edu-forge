@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduForge — PDF to Educational HTML</title>
+  <style>
+    :root{
+      --bg:#0b1020;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.08);
+      --border:rgba(255,255,255,.10);--text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.66);--muted2:rgba(255,255,255,.52);
+      --brand:#7c5cff;--brand2:#22c55e;--warn:#fbbf24;--danger:#fb7185;--info:#38bdf8;
+      --shadow:0 24px 60px rgba(0,0,0,.55);--shadow2:0 12px 30px rgba(0,0,0,.35);
+      --radius-xl:22px;--radius-lg:18px;--radius-md:14px;--radius-sm:12px;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+      --sans:ui-sans-serif,system-ui,-apple-system,"Noto Sans KR",sans-serif;
+    }
+    [data-theme="light"]{
+      --bg:#f7f8fc;--panel:rgba(0,0,0,.04);--panel2:rgba(0,0,0,.06);
+      --border:rgba(0,0,0,.09);--text:rgba(10,12,20,.92);
+      --muted:rgba(10,12,20,.68);--muted2:rgba(10,12,20,.52);
+      --shadow:0 20px 60px rgba(15,23,42,.14);--shadow2:0 10px 30px rgba(15,23,42,.10);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:var(--sans);color:var(--text);line-height:1.6;letter-spacing:-.2px;
+      background:
+        radial-gradient(1200px 700px at 15% 10%,rgba(124,92,255,.22),transparent 55%),
+        radial-gradient(900px 600px at 85% 25%,rgba(56,189,248,.14),transparent 60%),
+        radial-gradient(900px 600px at 40% 85%,rgba(34,197,94,.10),transparent 60%),
+        var(--bg);
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      padding:20px;
+    }
+    a{color:inherit;text-decoration:none}
+
+    .wrapper{width:100%;max-width:640px}
+
+    /* Hero Card */
+    .hero{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));
+      backdrop-filter:blur(12px);
+      border-radius:var(--radius-xl);box-shadow:var(--shadow);
+      padding:32px;position:relative;overflow:hidden;margin-bottom:20px;
+    }
+    .hero::before{
+      content:"";position:absolute;top:-100px;right:-100px;width:360px;height:360px;
+      background:radial-gradient(circle at 30% 30%,rgba(124,92,255,.50),transparent 60%),
+                 radial-gradient(circle at 70% 70%,rgba(56,189,248,.28),transparent 60%);
+      filter:blur(2px);opacity:.5;transform:rotate(18deg);pointer-events:none;
+    }
+    .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;position:relative;margin-bottom:8px}
+    .logo{font-size:28px;font-weight:820;letter-spacing:-.6px}
+    .logo span{background:linear-gradient(135deg,var(--brand),var(--info));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+      background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.25);
+      color:var(--text);font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;
+    }
+    .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+    .tagline{color:var(--muted);font-size:14px;position:relative;margin-bottom:16px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+    .chip{
+      padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);
+      font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;
+    }
+    .chip b{color:var(--text);font-weight:700}
+
+    /* Upload Card */
+    .upload-card{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+      backdrop-filter:blur(12px);
+      border-radius:var(--radius-xl);box-shadow:var(--shadow2);
+      padding:24px;margin-bottom:20px;
+    }
+    .upload-card h2{font-size:16px;font-weight:760;letter-spacing:-.3px;margin-bottom:16px}
+
+    .drop-zone{
+      border:2px dashed rgba(124,92,255,.40);border-radius:var(--radius-lg);
+      padding:40px 24px;text-align:center;cursor:pointer;
+      transition:all .25s ease;position:relative;
+      background:rgba(124,92,255,.04);
+    }
+    .drop-zone:hover,.drop-zone.dragover{
+      border-color:var(--brand);background:rgba(124,92,255,.10);
+      transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,92,255,.15);
+    }
+    .drop-zone input[type="file"]{display:none}
+    .drop-zone .dz-icon{
+      width:56px;height:56px;border-radius:var(--radius-md);
+      display:grid;place-items:center;margin:0 auto 14px;
+      background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.25);
+      font-size:22px;
+    }
+    .drop-zone .dz-label{font-size:15px;font-weight:600;margin-bottom:6px}
+    .drop-zone .dz-hint{font-size:12px;color:var(--muted2)}
+
+    .file-info{
+      display:none;align-items:center;gap:12px;padding:12px 16px;
+      border-radius:var(--radius-md);border:1px solid var(--border);
+      background:var(--panel);margin-top:14px;
+    }
+    .file-info.visible{display:flex}
+    .file-info .fi-icon{
+      width:36px;height:36px;border-radius:var(--radius-sm);
+      display:grid;place-items:center;background:rgba(56,189,248,.12);
+      border:1px solid rgba(56,189,248,.25);font-size:14px;flex-shrink:0;
+    }
+    .file-info .fi-name{flex:1;font-weight:600;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .file-info .fi-size{color:var(--muted2);font-size:11px;font-variant-numeric:tabular-nums;flex-shrink:0}
+    .file-info .fi-remove{
+      width:28px;height:28px;border-radius:var(--radius-sm);display:grid;place-items:center;
+      cursor:pointer;color:var(--muted);border:1px solid var(--border);background:var(--panel);
+      font-size:12px;transition:all .15s;flex-shrink:0;
+    }
+    .file-info .fi-remove:hover{color:var(--danger);border-color:rgba(251,113,133,.30);background:rgba(251,113,133,.10)}
+
+    .submit-btn{
+      width:100%;margin-top:16px;padding:14px;border-radius:var(--radius-md);border:none;
+      cursor:pointer;font-family:var(--sans);font-size:14px;font-weight:700;
+      background:linear-gradient(135deg,rgba(124,92,255,.95),rgba(56,189,248,.55));
+      color:white;transition:all .2s;user-select:none;letter-spacing:-.1px;
+    }
+    .submit-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,92,255,.30)}
+    .submit-btn:disabled{opacity:.4;cursor:not-allowed}
+
+    /* Status Card */
+    .status-card{
+      display:none;border:1px solid var(--border);
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+      backdrop-filter:blur(12px);border-radius:var(--radius-xl);box-shadow:var(--shadow2);
+      padding:24px;margin-bottom:20px;
+    }
+    .status-card.visible{display:block}
+    .status-card h3{font-size:15px;font-weight:760;margin-bottom:14px}
+    .progress-bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-bottom:14px}
+    .progress-bar .fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--info));border-radius:3px;transition:width .5s ease;width:0%}
+    .status-text{font-size:13px;color:var(--muted)}
+    .error-text{color:var(--danger);font-weight:600}
+
+    /* Jobs Section */
+    .jobs-card{
+      display:none;border:1px solid var(--border);
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+      backdrop-filter:blur(12px);border-radius:var(--radius-xl);box-shadow:var(--shadow2);
+      padding:24px;
+    }
+    .jobs-card.visible{display:block}
+    .jobs-card h3{font-size:15px;font-weight:760;margin-bottom:14px}
+    .job-item{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--border);
+      background:var(--panel);margin-bottom:8px;font-size:13px;
+    }
+    .job-id{font-family:var(--mono);font-weight:700;font-size:12px}
+    .job-badge{
+      padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;
+    }
+    .jb-completed{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.25);color:var(--brand2)}
+    .jb-failed{background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.25);color:var(--danger)}
+    .jb-processing{background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.25);color:var(--brand)}
+    .job-links{display:flex;gap:8px}
+    .job-links a{
+      padding:4px 10px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;
+      border:1px solid var(--border);background:var(--panel);color:var(--text);transition:all .15s;
+    }
+    .job-links a:hover{border-color:rgba(124,92,255,.30);background:rgba(124,92,255,.10)}
+
+    /* Footer */
+    .foot{color:var(--muted2);font-size:11px;text-align:center;padding:20px 0;margin-top:10px}
+
+    /* Theme Toggle */
+    .theme-toggle{
+      position:fixed;top:16px;right:16px;
+      width:36px;height:36px;border-radius:var(--radius-sm);
+      display:grid;place-items:center;cursor:pointer;
+      border:1px solid var(--border);background:var(--panel);backdrop-filter:blur(8px);
+      color:var(--muted);font-size:14px;transition:all .2s;z-index:100;
+    }
+    .theme-toggle:hover{color:var(--text);border-color:rgba(124,92,255,.30);transform:scale(1.05)}
+
+    @media(max-width:640px){
+      body{padding:12px}
+      .hero{padding:24px}
+      .logo{font-size:24px}
+      .upload-card{padding:20px}
+      .drop-zone{padding:32px 16px}
+    }
+  </style>
+</head>
+<body>
+
+  <button class="theme-toggle" id="toggleTheme" title="Dark/Light">&#9681;</button>
+
+  <div class="wrapper">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="logo"><span>EduForge</span></div>
+        <span class="badge"><span class="dot"></span> v0.1</span>
+      </div>
+      <p class="tagline">PDF to Educational HTML Generator for Senior Engineers</p>
+      <div class="chips">
+        <span class="chip">Pipeline: <b>GPT-4o</b></span>
+        <span class="chip">OCR: <b>Marker + PyMuPDF</b></span>
+        <span class="chip">Validation: <b>ISO/KOSHA</b></span>
+      </div>
+    </header>
+
+    <!-- Upload -->
+    <div class="upload-card">
+      <h2>PDF Upload</h2>
+      <form id="uploadForm">
+        <div class="drop-zone" id="dropZone">
+          <div class="dz-icon">&#128196;</div>
+          <div class="dz-label">PDF 파일을 드래그하거나 클릭하세요</div>
+          <div class="dz-hint">산업/안전공학 관련 PDF 문서 (스캔본 지원)</div>
+          <input type="file" id="fileInput" accept=".pdf">
+        </div>
+        <div class="file-info" id="fileInfo">
+          <div class="fi-icon">PDF</div>
+          <span class="fi-name" id="fileName"></span>
+          <span class="fi-size" id="fileSize"></span>
+          <div class="fi-remove" id="fileRemove" title="제거">&times;</div>
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn" disabled>교육용 HTML 생성</button>
+      </form>
+    </div>
+
+    <!-- Status -->
+    <div class="status-card" id="statusCard">
+      <h3 id="statusTitle">처리 중...</h3>
+      <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+      <p class="status-text" id="statusText"></p>
+    </div>
+
+    <!-- Jobs -->
+    <div class="jobs-card" id="jobsSection">
+      <h3>최근 작업</h3>
+      <div id="jobsList"></div>
+    </div>
+
+    <div class="foot">EduForge v0.1.0 &mdash; Powered by GPT-4o + Marker + LangGraph</div>
+  </div>
+
+  <script>
+    /* Theme */
+    const root = document.documentElement;
+    const saved = localStorage.getItem("ef-theme");
+    if (saved) root.setAttribute("data-theme", saved);
+    document.getElementById("toggleTheme").addEventListener("click", () => {
+      const c = root.getAttribute("data-theme") || "dark";
+      const n = c === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", n);
+      localStorage.setItem("ef-theme", n);
+    });
+
+    /* Upload */
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusCard = document.getElementById('statusCard');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusText = document.getElementById('statusText');
+    const progressFill = document.getElementById('progressFill');
+    let selectedFile = null;
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault(); dropZone.classList.remove('dragover');
+      const f = e.dataTransfer.files[0];
+      if (f && f.name.toLowerCase().endsWith('.pdf')) selectFile(f);
+    });
+    fileInput.addEventListener('change', () => { if (fileInput.files[0]) selectFile(fileInput.files[0]); });
+    document.getElementById('fileRemove').addEventListener('click', clearFile);
+
+    function selectFile(f) {
+      selectedFile = f;
+      fileName.textContent = f.name;
+      fileSize.textContent = (f.size / 1024 / 1024).toFixed(1) + ' MB';
+      fileInfo.classList.add('visible');
+      submitBtn.disabled = false;
+    }
+    function clearFile() {
+      selectedFile = null; fileInput.value = '';
+      fileInfo.classList.remove('visible');
+      submitBtn.disabled = true;
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!selectedFile) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '업로드 중...';
+      statusCard.classList.add('visible');
+      statusTitle.textContent = '업로드 중...';
+      statusText.textContent = '';
+      progressFill.style.width = '10%';
+
+      const form = new FormData();
+      form.append('file', selectedFile);
+      try {
+        const res = await fetch('/api/generate', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        window.location.href = '/preview/' + data.job_id;
+      } catch (err) {
+        statusTitle.textContent = '오류 발생';
+        statusText.innerHTML = '<span class="error-text">' + err.message + '</span>';
+        submitBtn.textContent = '교육용 HTML 생성';
+        submitBtn.disabled = false;
+      }
+    });
+
+    /* Jobs */
+    async function loadJobs() {
+      try {
+        const res = await fetch('/api/jobs');
+        const jobs = await res.json();
+        const entries = Object.entries(jobs);
+        if (!entries.length) return;
+        const section = document.getElementById('jobsSection');
+        const list = document.getElementById('jobsList');
+        section.classList.add('visible');
+        list.innerHTML = '';
+        entries.reverse().forEach(([id, job]) => {
+          const bc = job.status === 'completed' ? 'jb-completed' : job.status === 'failed' ? 'jb-failed' : 'jb-processing';
+          const links = job.status === 'completed'
+            ? '<div class="job-links"><a href="/preview/' + id + '">보기</a><a href="/api/download/' + id + '">다운로드</a></div>'
+            : '';
+          list.innerHTML += '<div class="job-item"><span class="job-id">' + id + '</span><span class="job-badge ' + bc + '">' + job.status + '</span>' + links + '</div>';
+        });
+      } catch(e) {}
+    }
+    loadJobs();
+  </script>
+</body>
+</html>
