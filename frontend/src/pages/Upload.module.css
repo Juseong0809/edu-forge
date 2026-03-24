@@ -1,0 +1,200 @@
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hero {
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.heroInner {
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 360px;
+  height: 360px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(124,92,255,.50), transparent 60%),
+    radial-gradient(circle at 70% 70%, rgba(56,189,248,.28), transparent 60%);
+  filter: blur(2px);
+  opacity: .5;
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+.heroTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  margin-bottom: 8px;
+}
+.logo {
+  font-size: 28px;
+  font-weight: 820;
+  letter-spacing: -.6px;
+}
+.logo span {
+  background: linear-gradient(135deg, var(--brand), var(--info));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.tagline {
+  color: var(--muted);
+  font-size: 14px;
+  position: relative;
+  margin-bottom: 16px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: relative;
+}
+
+.card {
+  padding: 24px;
+}
+.cardTitle {
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: -.3px;
+  margin-bottom: 16px;
+}
+
+.drop {
+  border: 2px dashed rgba(124,92,255,.40);
+  border-radius: var(--r-lg);
+  padding: 44px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .25s ease;
+  background: rgba(124,92,255,.04);
+}
+.drop:hover, .dropActive {
+  border-color: var(--brand);
+  background: rgba(124,92,255,.10);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(124,92,255,.15);
+}
+.dropIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  background: rgba(124,92,255,.14);
+  border: 1px solid rgba(124,92,255,.25);
+  font-size: 22px;
+}
+.dropLabel { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.dropHint { font-size: 12px; color: var(--muted2); }
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  margin-top: 14px;
+  animation: fadeIn .2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+.fileIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  background: rgba(56,189,248,.12);
+  border: 1px solid rgba(56,189,248,.25);
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.fileName {
+  flex: 1;
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileSize { color: var(--muted2); font-size: 11px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.fileRemove {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 14px;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.fileRemove:hover { color: var(--danger); border-color: rgba(251,113,133,.30); background: rgba(251,113,133,.10); }
+
+.error {
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: rgba(251,113,133,.08);
+  border: 1px solid rgba(251,113,133,.20);
+  margin-top: 12px;
+}
+
+.submitBtn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  font-size: 14px;
+}
+
+.jobList { display: flex; flex-direction: column; gap: 8px; }
+.jobItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+}
+.jobId { font-family: var(--mono); font-weight: 700; font-size: 12px; }
+.jobBadge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.jb_completed { background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.25); color: var(--brand2); }
+.jb_failed { background: rgba(251,113,133,.14); border: 1px solid rgba(251,113,133,.25); color: var(--danger); }
+.jb_processing { background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.25); color: var(--brand); }
+.jobLinks { display: flex; gap: 6px; margin-left: auto; }
+
+.foot { color: var(--muted2); font-size: 11px; text-align: center; padding: 10px 0; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 12px; }
+  .hero { padding: 24px; }
+  .logo { font-size: 24px; }
+  .drop { padding: 32px 16px; }
+}
