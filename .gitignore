@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+uploads/
+outputs/
+knowledge_base/chroma_db/
+*.egg-info/
+dist/
+.ruff_cache/
+.pytest_cache/
+.venv/
+server.log
+frontend/node_modules/
+frontend/dist/
